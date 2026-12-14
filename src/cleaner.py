@@ -329,7 +329,8 @@ def _infer_missing_categories(products: pd.DataFrame, log: IssueLog) -> pd.DataF
     inferred = out['supplier_id'].map(supplier_category)
     can_infer = missing & inferred.notna()
     cannot_infer = missing & ~can_infer
-    out['category'] = out['category'].fillna(inferred).mask(cannot_infer, 'Uncategorized')
+    out.loc[can_infer, 'category'] = inferred[can_infer]
+    out.loc[cannot_infer, 'category'] = 'Uncategorized'
     out['category_source'] = 'source'
     out.loc[can_infer, 'category_source'] = 'inferred_from_supplier'
     out.loc[cannot_infer, 'category_source'] = 'unknown'

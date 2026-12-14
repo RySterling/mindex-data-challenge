@@ -23,7 +23,8 @@ def _rows(conn: sqlite3.Connection, sql: str, params: tuple = ()) -> list:
 
 def top_stores_by_net_revenue(conn: sqlite3.Connection, n: int = TOP_STORES, window_days: int = WINDOW_DAYS) -> dict:
     """Q1: Top N stores by net revenue in the most recent `window_days` days of the data.
-    The direct question in the challenge of course is "top 5 stores in the last 30 days", but I made it a bit more flexible with parameters :)
+    The direct question in the challenge of course is "top 5 stores in the last 30 days",
+    but I made it a bit more flexible with parameters :)
 
     The window ends on the latest transaction date in the warehouse (not today's date) and
     includes that day: for 30 days that is the latest date and the 29 days before it.
@@ -56,7 +57,7 @@ def monthly_revenue_change_by_category(conn: sqlite3.Connection) -> list:
     """Q2: Month-over-month net revenue change (%) by product category.
 
     Builds a full category x month grid first so a month with no sales counts as 0 instead of being
-    skipped. Cheeky trap hidden there in the question! 
+    skipped. Cheeky trap hidden there in the question!
     Months that the data covers only partly are flagged with is_partial_month so month-to-month comparisons
     can be ignored if desired/when heavily skewing the analytics.
     """
@@ -127,7 +128,7 @@ def return_rate_by_store(conn: sqlite3.Connection, threshold: float = RETURN_RAT
 
 
 def avg_transaction_value_by_region(conn: sqlite3.Connection) -> list:
-    """Q4: Average transaction value by region, excluding return transactions. 
+    """Q4: Average transaction value by region, excluding return transactions.
     Also a nice and simple one; when accounting for and fixing those missing regions at least :)
     """
     return _rows(
