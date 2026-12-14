@@ -1,6 +1,6 @@
 """Run the whole pipeline:  python src/pipeline.py
 
-Currently wired up through profiling. Each later step is added as it is built.
+Currently wired up through cleaning. Each later step is added as it is built.
 """
 
 import json
@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from cleaner import clean_all
 from profiler import profile
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -35,6 +36,12 @@ def main() -> None:
     report = {name: profile(df, name, as_of=DEFAULT_AS_OF) for name, df in raw.items()}
     (OUTPUT_DIR / 'profiling_report.json').write_text(json.dumps(report, indent=2) + '\n')
     print('Wrote output/profiling_report.json')
+
+    result = clean_all(raw['stores'], raw['products'], raw['transactions'], as_of=DEFAULT_AS_OF)
+    (OUTPUT_DIR / 'cleaning_log.json').write_text(json.dumps(result.issues, indent=2) + '\n')
+    result.rejected.to_csv(OUTPUT_DIR / 'rejected_transactions.csv', index=False)
+    print(f'Cleaned: {len(result.transactions)} transactions kept, {len(result.rejected)} rejected')
+    print('Wrote output/cleaning_log.json and output/rejected_transactions.csv')
 
 
 if __name__ == '__main__':

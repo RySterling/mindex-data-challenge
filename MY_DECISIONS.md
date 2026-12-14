@@ -18,7 +18,10 @@ These are choices I made while planning the challenge out loud. They are my plan
 - Returns (negative quantity and total): **keep**, with a flag.
 - Missing `customer_id`: treat as a guest purchase, **keep** with a flag.
 - Unknown stores or products: send to a **separate rejected file**. It is a side file, not part of the star schema.
-- Future-dated rows (after the as-of date): flag or reject (decide when coding).
+- Future-dated rows (after the as-of date): **reject** into the rejected file, with a reason saying the
+  date is impossibly after the export / as-of date. A sale probably happened, but its date can't be
+  trusted, and loading it would skew the monthly and 30-day reports. Kept for client review so the dates
+  can be corrected by transaction ID and re-run. (3 rows, $713.56.)
 
 ## Cleaning: stores
 - Duplicate store ID with different names: keep the first row, drop the other.
