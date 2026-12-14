@@ -16,8 +16,11 @@ def create_schema(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA_PATH.read_text())
 
 
-def build_dim_date(start, end) -> pd.DataFrame:
-    """One row per calendar day from start to end inclusive, with no gaps so days can still exist with no sales and contribute to analytics."""
+def build_dim_date(start: str | pd.Timestamp, end: str | pd.Timestamp) -> pd.DataFrame:
+    """One row per calendar day from start to end inclusive, with no gaps.
+
+    Days with no sales still exist, so they can still count in analytics.
+    """
     days = pd.date_range(pd.Timestamp(start).normalize(), pd.Timestamp(end).normalize(), freq='D')
     iso = days.isocalendar()
     return pd.DataFrame(
@@ -65,12 +68,14 @@ def build_fact_sales(transactions: pd.DataFrame, store_keys: dict, product_keys:
         }
     )
     if fact[['store_key', 'product_key']].isna().any().any():
-        """Just in case an issue or bug has happened with the cleaner and those rows weren't already removed."""
+        # Just in case an issue or bug has happened with the cleaner and those rows weren't already removed.
         raise ValueError('Transactions reference a store or product missing from the dimensions')
     return fact
 
 
-def build_warehouse(db_path, stores: pd.DataFrame, products: pd.DataFrame, transactions: pd.DataFrame) -> dict:
+def build_warehouse(
+    db_path: str | Path, stores: pd.DataFrame, products: pd.DataFrame, transactions: pd.DataFrame
+) -> dict:
     """Build a fresh warehouse from clean DataFrames. Returns the row count per table.
 
     The old file is deleted first, so re-running gives an identical database :)

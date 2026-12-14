@@ -1,13 +1,15 @@
 """Run the whole pipeline:  python src/pipeline.py
 
-Currently wired up through loading the warehouse. Each later step is added as it is built.
+Currently wired up through analytics. Each later step is added as it is built.
 """
 
 import json
+import sqlite3
 from pathlib import Path
 
 import pandas as pd
 
+from analytics import run_analytics
 from cleaner import clean_all
 from loader import build_warehouse
 from profiler import profile
@@ -46,6 +48,14 @@ def main() -> None:
 
     table_counts = build_warehouse(OUTPUT_DIR / 'warehouse.db', result.stores, result.products, result.transactions)
     print(f'Loaded output/warehouse.db {table_counts}')
+
+    conn = sqlite3.connect(OUTPUT_DIR / 'warehouse.db')
+    try:
+        answers = run_analytics(conn)
+    finally:
+        conn.close()
+    (OUTPUT_DIR / 'analytics.json').write_text(json.dumps(answers, indent=2) + '\n')
+    print('Wrote output/analytics.json')
 
 
 if __name__ == '__main__':
