@@ -1,6 +1,6 @@
 """Run the whole pipeline:  python src/pipeline.py
 
-Currently wired up through cleaning. Each later step is added as it is built.
+Currently wired up through loading the warehouse. Each later step is added as it is built.
 """
 
 import json
@@ -9,6 +9,7 @@ from pathlib import Path
 import pandas as pd
 
 from cleaner import clean_all
+from loader import build_warehouse
 from profiler import profile
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -42,6 +43,9 @@ def main() -> None:
     result.rejected.to_csv(OUTPUT_DIR / 'rejected_transactions.csv', index=False)
     print(f'Cleaned: {len(result.transactions)} transactions kept, {len(result.rejected)} rejected')
     print('Wrote output/cleaning_log.json and output/rejected_transactions.csv')
+
+    table_counts = build_warehouse(OUTPUT_DIR / 'warehouse.db', result.stores, result.products, result.transactions)
+    print(f'Loaded output/warehouse.db {table_counts}')
 
 
 if __name__ == '__main__':

@@ -95,19 +95,29 @@ class CleaningResult:
 
 
 def drop_exact_duplicates(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Split off rows identical to an earlier row. Returns (kept, removed) so the removed row can be logged into rejected in case it is needed for further review in the future."""
+    """Split off rows identical to an earlier row.
+
+    Returns (kept, removed) so the removed rows can be logged in the rejected file
+    in case they are needed for further review in the future.
+    """
     is_copy = df.duplicated(keep='first')
     return df[~is_copy].copy(), df[is_copy].copy()
 
 
 def drop_conflicting_ids(df: pd.DataFrame, id_col: str = 'transaction_id') -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Split off later rows that reuse an ID with different content. Returns (kept, removed) again for same reasons as above."""
+    """Split off later rows that reuse an ID with different content.
+
+    Returns (kept, removed), again so the removed rows can be logged for review.
+    """
     is_repeat = df.duplicated(subset=[id_col], keep='first')
     return df[~is_repeat].copy(), df[is_repeat].copy()
 
 
 def parse_transaction_dates(df: pd.DataFrame, col: str = 'transaction_date') -> pd.DataFrame:
-    """Convert mixed-format date strings to matching ISO YYYY-MM-DD datetimes (NaT where unparseable)."""
+    """Convert mixed-format date strings to real date values (NaT where unparseable).
+
+    Once parsed, every date is written out in ISO YYYY-MM-DD form.
+    """
     return df.assign(**{col: parse_dates(df[col])})
 
 
@@ -121,7 +131,8 @@ def count_non_iso_dates(series: pd.Series) -> tuple[int, int]:
 def parse_money(series: pd.Series) -> tuple[pd.Series, int]:
     """Convert amounts like '$1,234.50' or '(12.00)' to floats.
 
-    Returns (floats with NaN where unparseable, count of values that needed reformatting just for reporting reasons really).
+    Returns (floats with NaN where unparseable, count of values that needed reformatting).
+    The count is only used for reporting in the cleaning log.
     """
     if pd.api.types.is_numeric_dtype(series):
         return series.astype(float), 0
@@ -178,7 +189,11 @@ def add_row_flags(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def observed_unit_prices(df: pd.DataFrame) -> dict:
-    """Most common unit price charged per product, from sales only (ties go to the lower price). Made to try and find the actual listing price for products that mistakenly have no unit price in the catalog."""
+    """Most common unit price charged per product, from sales only (ties go to the lower price).
+
+    Used to find the real list price when the catalog is wrong: a product with two
+    catalog prices (P005) or a catalog price of 0.00 (P027).
+    """
     sales = df[df['quantity'] > 0]
     if sales.empty:
         return {}
@@ -236,11 +251,12 @@ def clean_stores(stores: pd.DataFrame, log: IssueLog | None = None) -> pd.DataFr
 
 
 # --- Products -------------------------------------------------------------------------------
-"""De-dupe products, settle list prices using sales like I described earlier up above, and infer missing categories (once again, for analytical reasons.)."""
+
 
 def clean_products(
     products: pd.DataFrame, observed_prices: dict | None = None, log: IssueLog | None = None
 ) -> pd.DataFrame:
+    """Run the product cleaning steps below and return one clean row per product."""
     log = log if log is not None else IssueLog()
     out, removed = drop_exact_duplicates(products)
     log.add(
@@ -257,6 +273,7 @@ def clean_products(
 
 
 def _choose_list_price(catalog_prices: list[float], charged: float | None) -> tuple[float | None, str, str]:
+    """Pick one list price for a product. Returns (price, price_source, price_note)."""
     if len(catalog_prices) == 1:
         return catalog_prices[0], 'catalog', ''
     if len(catalog_prices) > 1:
