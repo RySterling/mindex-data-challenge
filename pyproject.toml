@@ -1,0 +1,15 @@
+[project]
+name = "mindex-data-challenge"
+version = "1.0.0"
+description = "Retail data pipeline: profile, clean, model (SQLite star schema), and analyze raw CSV exports."
+requires-python = ">=3.10"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "PD", "N"]
+
+[tool.ruff.format]
+quote-style = "single"
