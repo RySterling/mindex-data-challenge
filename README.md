@@ -240,3 +240,8 @@ The commit history shows the project built step by step, one reviewed milestone 
 While AI tools and agents *can* make for a more efficient or even smarter dev/engineer
 I am fully aware and cautious of the issues that can arise from their use both personally and professionally
 and believe the human element within our industry is more important than ever and make my contributions with focus on detail, quality, and care.
+
+## Final Notes
+
+Finally I would just like to say thank you very much to the staff of Mindex for giving me this opportunity and providing me with this technical challenge and interview process.
+I had a lot of fun working through all of this and I hope that we can meet and potentially work together soon!
